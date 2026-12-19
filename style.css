@@ -1,0 +1,43 @@
+:root {
+  --bg: #f7f6fb; --card: #ffffff; --text: #1c1a26; --muted: #6b6880; --border: #e2e0ec;
+  --accent: #7c5cff; --accent2: #c64bd8; --ok: #1a7f4b; --err: #b3261e; --input: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15141c; --card: #1e1c28; --text: #ece9f7; --muted: #a29fb8; --border: #2f2c3d;
+    --accent: #9b82ff; --accent2: #d36ae3; --ok: #5bd08f; --err: #ff8a80; --input: #181722;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h1 .mark, .brand .mark {
+  display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 14px; margin-right: 8px; vertical-align: -4px;
+}
+h2 { font-size: 15px; margin: 0 0 10px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 13px; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 4px 0 0; }
+input[type=text], input[type=password], input[type=url], select, textarea {
+  width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--input); color: var(--text); font: inherit;
+}
+textarea { resize: vertical; min-height: 80px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > * { flex: 1; }
+.row > .shrink { flex: 0 0 auto; }
+button {
+  font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+}
+button.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: 0; }
+button:disabled { opacity: .6; cursor: progress; }
+.status { font-size: 12.5px; margin-top: 6px; min-height: 1.2em; }
+.status.ok { color: var(--ok); }
+.status.err { color: var(--err); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+.check input { margin-top: 3px; }
+code { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 12.5px; }
+.hidden { display: none !important; }

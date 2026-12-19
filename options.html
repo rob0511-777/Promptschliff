@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Promptschliff Einstellungen</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { max-width: 720px; margin: 0 auto; padding: 24px 16px 60px; }
+    .lead { color: var(--muted); margin: 0 0 18px; }
+    .saved { position: fixed; right: 16px; bottom: 16px; background: var(--card); border: 1px solid var(--border);
+             border-radius: 8px; padding: 6px 12px; font-size: 13px; opacity: 0; transition: opacity .2s; }
+    .saved.show { opacity: 1; }
+    .provider-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .provider-pick label { margin: 0; font-weight: 500; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+                           cursor: pointer; display: flex; gap: 8px; align-items: center; }
+    .provider-pick label:has(input:checked) { border-color: var(--accent); outline: 1px solid var(--accent); }
+    pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; overflow-x: auto; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1><span class="mark">✦</span>Promptschliff</h1>
+  <p class="lead">Alle Einstellungen werden automatisch gespeichert und bleiben nur in diesem Browser.</p>
+
+  <section class="card">
+    <h2>Welche KI soll optimieren?</h2>
+    <div class="provider-pick">
+      <label><input type="radio" name="provider" value="anthropic"> Claude (API)</label>
+      <label><input type="radio" name="provider" value="openai"> OpenAI (API)</label>
+      <label><input type="radio" name="provider" value="local"> Lokale KI</label>
+      <label><input type="radio" name="provider" value="nano"> Gemini Nano</label>
+    </div>
+  </section>
+
+  <section class="card" data-p="anthropic">
+    <h2>Claude (Anthropic API)</h2>
+    <label for="anthropicKey">API-Schlüssel</label>
+    <input type="password" id="anthropicKey" autocomplete="off" placeholder="sk-ant-…">
+    <p class="hint">Zu erstellen unter console.anthropic.com. Tipp: dort ein monatliches Ausgabenlimit setzen.</p>
+    <label for="anthropicModel">Modell</label>
+    <div class="row">
+      <input type="text" id="anthropicModel" list="anthropicModels">
+      <button class="shrink" data-load="anthropic">Modelle laden</button>
+    </div>
+    <datalist id="anthropicModels"></datalist>
+    <p class="hint">Ein kleines, schnelles Modell (Haiku) reicht für Prompt-Optimierung völlig und ist am günstigsten.</p>
+    <div class="status" data-status="anthropic"></div>
+  </section>
+
+  <section class="card" data-p="openai">
+    <h2>OpenAI API</h2>
+    <label for="openaiKey">API-Schlüssel</label>
+    <input type="password" id="openaiKey" autocomplete="off" placeholder="sk-…">
+    <p class="hint">Zu erstellen unter platform.openai.com. Auch hier ein Ausgabenlimit setzen.</p>
+    <label for="openaiModel">Modell</label>
+    <div class="row">
+      <input type="text" id="openaiModel" list="openaiModels" placeholder="„Modelle laden“ klicken und auswählen">
+      <button class="shrink" data-load="openai">Modelle laden</button>
+    </div>
+    <datalist id="openaiModels"></datalist>
+    <p class="hint">Am besten ein „mini“- oder „nano“-Modell wählen: schnell und günstig.</p>
+    <div class="status" data-status="openai"></div>
+  </section>
+
+  <section class="card" data-p="local">
+    <h2>Lokale KI (Ollama, LM Studio, llama.cpp)</h2>
+    <label for="localUrl">Server-Adresse (OpenAI-kompatibel)</label>
+    <input type="url" id="localUrl" placeholder="http://localhost:11434/v1">
+    <p class="hint">Ollama: <code>http://localhost:11434/v1</code> · LM Studio: <code>http://localhost:1234/v1</code> · llama.cpp: <code>http://localhost:8080/v1</code></p>
+    <label for="localModel">Modell</label>
+    <div class="row">
+      <input type="text" id="localModel" list="localModels" placeholder="z. B. qwen3:14b">
+      <button class="shrink" data-load="local">Modelle laden</button>
+    </div>
+    <datalist id="localModels"></datalist>
+    <label for="localKey">API-Schlüssel (meist leer lassen)</label>
+    <input type="password" id="localKey" autocomplete="off">
+    <label class="check"><input type="checkbox" id="localNoThink"> Denkmodus abschalten (hängt <code>/no_think</code> an, für Qwen3). Macht es deutlich schneller.</label>
+    <p class="hint">Meldet Ollama „403“, muss es Anfragen von Erweiterungen erlauben:</p>
+    <pre>sudo systemctl edit ollama
+# einfügen:
+[Service]
+Environment="OLLAMA_ORIGINS=chrome-extension://*"
+# danach:
+sudo systemctl restart ollama</pre>
+    <div class="status" data-status="local"></div>
+  </section>
+
+  <section class="card" data-p="nano">
+    <h2>Gemini Nano (in Chrome eingebaut)</h2>
+    <p class="hint" style="margin-top:0">Läuft komplett lokal und kostenlos. Braucht beim ersten Mal einen Download von einigen GB und eine Grafikkarte mit mehr als 4 GB VRAM. Die Qualität liegt deutlich unter Claude oder GPT, und Deutsch wird möglicherweise nicht offiziell unterstützt.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="shrink" id="nanoCheck">Status prüfen</button>
+      <button class="shrink primary" id="nanoDownload">Modell herunterladen</button>
+      <span></span>
+    </div>
+    <div class="status" id="nanoStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>Wie soll optimiert werden?</h2>
+    <label for="profile">Stil</label>
+    <select id="profile">
+      <option value="allgemein">Allgemein (Chats mit Claude, ChatGPT, Gemini)</option>
+      <option value="agent">Agent / Coding (Hermes Agent, Claude Code, Codex)</option>
+      <option value="video">Video (MiniMax, Sora, Veo, Kling und andere Videomodelle)</option>
+      <option value="kompakt">Kompakt (präziser, kaum länger)</option>
+    </select>
+    <p class="hint">Im Stil „Video“ wird bei „Wie das Original“ auf Englisch geschrieben, weil Videomodelle damit meist am besten arbeiten. Mit „Immer Deutsch“ lässt sich das abschalten. Per Rechtsklick ins Textfeld kannst du den Stil auch für einen einzelnen Prompt wählen.</p>
+    <label for="detail">Ausführlichkeit</label>
+    <select id="detail">
+      <option value="leicht">Leicht</option>
+      <option value="mittel">Mittel</option>
+      <option value="stark">Stark</option>
+    </select>
+    <label for="language">Sprache des Ergebnisses</label>
+    <select id="language">
+      <option value="auto">Wie das Original</option>
+      <option value="de">Immer Deutsch</option>
+      <option value="en">Immer Englisch</option>
+    </select>
+    <label for="extra">Eigene Zusatzanweisungen</label>
+    <textarea id="extra" placeholder="z. B. Nenne immer, dass ich Linux nutze."></textarea>
+    <label class="check"><input type="checkbox" id="showButton"> Schwebenden Knopf an Eingabefeldern anzeigen</label>
+    <p class="hint">Unabhängig davon klappt es überall per Rechtsklick ins Textfeld oder mit <code>Alt+Shift+O</code> (änderbar unter <code>chrome://extensions/shortcuts</code>).</p>
+  </section>
+
+  <section class="card">
+    <h2>Testen</h2>
+    <textarea id="testInput">schreib mir ein python script das meine downloads nach dateityp sortiert</textarea>
+    <div class="row" style="margin-top:8px"><button class="primary shrink" id="testGo">Mit aktueller Einstellung testen</button><span></span></div>
+    <div class="status" id="testStatus"></div>
+    <textarea id="testOutput" class="hidden" style="margin-top:8px;min-height:200px"></textarea>
+  </section>
+</main>
+<div class="saved" id="saved">Gespeichert</div>
+<script type="module" src="options.js"></script>
+</body>
+</html>

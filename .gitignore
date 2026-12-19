@@ -1,0 +1,7 @@
+# Lokale Dateien, die nicht ins Repository gehören
+.env
+*.key
+*.pem
+*.zip
+.DS_Store
+node_modules/
